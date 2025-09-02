@@ -2,25 +2,51 @@ package co.com.pragma.api.config;
 
 import co.com.pragma.api.Handler;
 import co.com.pragma.api.RouterRest;
+import co.com.pragma.api.mapper.UserDtoMapper;
+import co.com.pragma.api.mapper.UserDtoMapperImpl;
+import co.com.pragma.api.testdatabuilder.TestDataBuilderUser;
+import co.com.pragma.model.user.User;
+import co.com.pragma.usecase.user.UserUseCase;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
+import reactor.core.publisher.Flux;
 
-@ContextConfiguration(classes = {RouterRest.class, Handler.class})
+import static org.mockito.Mockito.when;
+
+@ContextConfiguration(classes = {UserDtoMapperImpl.class, RouterRest.class, Handler.class})
 @WebFluxTest
 @Import({CorsConfig.class, SecurityHeadersConfig.class})
 class ConfigTest {
 
+    public static final String USERS_PATH = "/api/v1/usuarios";
+
+    private final String dni = "C123";
+    private final User user = new TestDataBuilderUser().dni(dni).build();
+
+    @MockitoBean
+    private UserUseCase userUseCase;
+
+    @Autowired
+    private UserDtoMapper userMapper;
+
     @Autowired
     private WebTestClient webTestClient;
+
+    @BeforeEach
+    void setUp() {
+        when(userUseCase.getAllUsers()).thenReturn(Flux.just(user));
+    }
 
     @Test
     void corsConfigurationShouldAllowOrigins() {
         webTestClient.get()
-                .uri("/api/usecase/path")
+                .uri(USERS_PATH)
                 .exchange()
                 .expectStatus().isOk()
                 .expectHeader().valueEquals("Content-Security-Policy",

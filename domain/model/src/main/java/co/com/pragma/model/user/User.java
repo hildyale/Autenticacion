@@ -1,6 +1,7 @@
 package co.com.pragma.model.user;
 import co.com.pragma.model.exceptions.DomainException;
 import lombok.*;
+import reactor.core.publisher.Mono;
 
 import java.math.BigInteger;
 import java.time.LocalDate;
@@ -15,11 +16,11 @@ public class User {
 
     private static final String FALTAN_CAMPOS_OBLIGATORIOS = "Faltan campos obligatorios";
     private static final int LIMITE_SALARIO = 15000000;
-    private static final String EL_SALARIO_EXCEDE_EL_TOPE_MAXIMO = "El salario excede el tope maximo";
+    private static final String EL_SALARIO_NO_ES_VALIDO = "El salario base no valido";
     private static final String EMAIL_REGEX = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,6}$";
     private static final Pattern pattern = Pattern.compile(EMAIL_REGEX);
-    public static final String ERROR_EN_EL_FORMATO_DEL_EMAIL = "Error en el formato del email";
-    public static final int LIMITE_INFERIOR_SALARIO = 0;
+    private static final String ERROR_EN_EL_FORMATO_DEL_EMAIL = "Error en el formato del email";
+    private static final int LIMITE_INFERIOR_SALARIO = 0;
     private BigInteger id;
     private String nombre;
     private String apellido;
@@ -30,13 +31,18 @@ public class User {
     private LocalDate fechaNacimiento;
     private String direccion;
 
-    public void validarCamposCrearUsuario(){
-        this.validarCampoObligatorioString(this.nombre);
-        this.validarCampoObligatorioString(this.apellido);
-        this.validarCampoObligatorioString(this.email);
-        this.validarCampoLong(this.salarioBase);
-        this.validarEmail();
-        this.validarSalario();
+    public Mono<User> validarCamposCrearUsuario(){
+        try {
+            this.validarCampoObligatorioString(this.nombre);
+            this.validarCampoObligatorioString(this.apellido);
+            this.validarCampoObligatorioString(this.email);
+            this.validarCampoLong(this.salarioBase);
+            this.validarEmail();
+            this.validarSalario();
+            return Mono.just(this);
+        } catch (DomainException e){
+           return Mono.error(e);
+        }
     }
 
     private void validarCampoObligatorioString(String campo){
@@ -59,7 +65,22 @@ public class User {
 
     private void validarSalario(){
         if(this.salarioBase != null && (this.salarioBase > LIMITE_SALARIO || this.salarioBase < LIMITE_INFERIOR_SALARIO)){
-            throw new DomainException(EL_SALARIO_EXCEDE_EL_TOPE_MAXIMO);
+            throw new DomainException(EL_SALARIO_NO_ES_VALIDO);
         }
+    }
+
+    @Override
+    public String toString() {
+        return "User{" +
+                "id=" + id +
+                ", nombre='" + nombre + '\'' +
+                ", apellido='" + apellido + '\'' +
+                ", email='" + email + '\'' +
+                ", dni='" + dni + '\'' +
+                ", telefono=" + telefono +
+                ", salarioBase=" + salarioBase +
+                ", fechaNacimiento=" + fechaNacimiento +
+                ", direccion='" + direccion + '\'' +
+                '}';
     }
 }

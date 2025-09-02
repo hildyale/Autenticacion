@@ -2,7 +2,7 @@ package co.com.pragma.r2dbc;
 
 import co.com.pragma.model.user.User;
 import co.com.pragma.r2dbc.entity.UserEntity;
-import co.com.pragma.r2dbc.exception.UserNotFoundException;
+import co.com.pragma.model.exceptions.UserNotFoundException;
 import co.com.pragma.r2dbc.helper.ReactiveAdapterOperations;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -17,7 +17,7 @@ import java.math.BigInteger;
 @Repository
 public class UserRepositoryAdapter extends ReactiveAdapterOperations<User, UserEntity, BigInteger, UserRepository>  implements co.com.pragma.model.user.gateways.UserRepository {
 
-    public static final String USER_NOT_FOUND = "User not found with dni: %s";
+    private static final String USER_NOT_FOUND = "User not found with dni: %s";
     private static final Logger logger = LogManager.getLogger(UserRepositoryAdapter.class);
 
     public UserRepositoryAdapter(UserRepository repository, ObjectMapper mapper) {
@@ -32,18 +32,12 @@ public class UserRepositoryAdapter extends ReactiveAdapterOperations<User, UserE
     @Override
     @Transactional
     public Mono<User> saveUser(User user) {
-        return save(user).doOnSuccess(logger::info);
+        return save(user).doOnSuccess(savedUser -> logger.info(savedUser.toString()));
     }
 
     @Override
-    public Flux<User> getAllUser() {
+    public Flux<User> getAllUsers() {
         return findAll();
-    }
-
-    @Override
-    @Transactional
-    public Mono<User> editUser(User user) {
-        return null;
     }
 
     @Override
@@ -51,6 +45,19 @@ public class UserRepositoryAdapter extends ReactiveAdapterOperations<User, UserE
         return repository.findByDni(dni)
                 .switchIfEmpty(Mono.error(new UserNotFoundException(String.format(USER_NOT_FOUND, dni))))
                 .map(this::toEntity);
+    }
+
+    @Override
+    public Mono<User> findByEmail(String email) {
+        return repository.findByEmail(email)
+                .flatMap(this::validarNull);
+    }
+
+    private Mono<User> validarNull(UserEntity userEntity) {
+        if(userEntity != null){
+            return Mono.just(toEntity(userEntity));
+        }
+        return Mono.empty();
     }
 
 }

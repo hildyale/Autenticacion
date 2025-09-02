@@ -12,4 +12,6 @@ public interface UserRepository extends ReactiveCrudRepository<UserEntity, BigIn
 
     Mono<UserEntity> findByDni(String dni);
 
+    Mono<UserEntity> findByEmail(String email);
+
 }

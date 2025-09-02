@@ -33,12 +33,11 @@ public class Handler {
     public Mono<ServerResponse> listenGetAllUsers(ServerRequest serverRequest) {
         return ServerResponse.ok()
                 .contentType(MediaType.TEXT_EVENT_STREAM)
-                .body(userUseCase.getAllUsers(), User.class);
+                .body(userUseCase.getAllUsers().map(userDtoMapper::toResponse), UserDto.class);
     }
 
     public Mono<ServerResponse> listenGetUserByDni(ServerRequest serverRequest) {
         String dni = serverRequest.pathVariable("dni");
-        System.out.println(dni);
         return userUseCase.findByDni(dni)
                 .flatMap(user -> ServerResponse.ok()
                         .contentType(MediaType.APPLICATION_JSON)

@@ -23,7 +23,7 @@ management:
       probes:
         enabled: true
 cors:
-  allowed-origins: "http://localhost:4200,http://localhost:8080,http://localhost:8081"
+  allowed-origins: "http://localhost:4200,http://localhost:8080"
 
 adapters:
   r2dbc:
@@ -34,3 +34,7 @@ adapters:
    port: 5432
    database: BD Autenticacion
    schema: public
+
+
+springdoc:
+  packagesToScan: co.com.pragma.api
